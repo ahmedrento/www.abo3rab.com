@@ -1,0 +1,520 @@
+import React, { useState, useEffect } from 'react';
+import { ShoppingCart, Trash2, Plus, Minus, X, Phone, CheckCircle, Search, Mail, MapPin, Menu, BookOpen, Download, Facebook, Instagram, MessageCircle, Star, ShieldCheck, Award, Users, History, Gem } from 'lucide-react';
+
+const BRANDS = [
+  { name: 'EGIC', color: 'bg-green-600', textColor: 'text-white', logoText: 'EGIC' },
+  { name: 'Aqua Therm', color: 'bg-emerald-800', textColor: 'text-white', logoText: 'AT' },
+  { name: 'GM', color: 'bg-blue-700', textColor: 'text-white', logoText: 'GM' },
+  { name: 'Bella City', color: 'bg-orange-600', textColor: 'text-white', logoText: 'BC' },
+  { name: 'Ideal Standard', color: 'bg-gray-200', textColor: 'text-gray-800', logoText: 'IS' },
+  { name: 'Duravit', color: 'bg-black', textColor: 'text-white', logoText: 'D' },
+  { name: 'Grohe', color: 'bg-blue-900', textColor: 'text-white', logoText: 'G' },
+  { name: 'أبو عرب', color: 'bg-yellow-500', textColor: 'text-blue-900', logoText: 'AB' }
+];
+
+const PRODUCTS = [
+  // --- قسم التأسيس ---
+  {
+    id: 101,
+    name: 'مواسير ووصلات EGIC (إيجيك) - أخضر',
+    price: 950,
+    category: 'أدوات تأسيس',
+    image: 'https://images.unsplash.com/photo-1594913217325-a4967964b07c?auto=format&fit=crop&q=80&w=400',
+    description: 'مواسير التغذية الأصلية من المصرية الألمانية (EGIC)، أعلى جودة وأطول عمر افتراضي.',
+    isHot: true,
+    brand: 'EGIC'
+  },
+  {
+    id: 102,
+    name: 'طقم مواسير أكوا ثيرم (Aqua Therm)',
+    price: 1100,
+    category: 'أدوات تأسيس',
+    image: 'https://images.unsplash.com/photo-1585704032915-c3400ca1f963?auto=format&fit=crop&q=80&w=400',
+    description: 'الرائد العالمي في حلول السباكة الحرارية، متوفر بكامل المقاسات للتأسيس الفاخر.',
+    isHot: false,
+    brand: 'Aqua Therm'
+  },
+  {
+    id: 103,
+    name: 'مواسير ووصلات GM المعتمدة',
+    price: 780,
+    category: 'أدوات تأسيس',
+    image: 'https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&q=80&w=400',
+    description: 'منتجات GM المعروفة بقوة التحمل وسهولة التركيب في التأسيس الداخلي والخارجي.',
+    isHot: false,
+    brand: 'GM'
+  },
+  {
+    id: 104,
+    name: 'وصلات بيلا سيتي (Bella City) - نخب أول',
+    price: 650,
+    category: 'أدوات تأسيس',
+    image: 'https://images.unsplash.com/photo-1615467121239-01c0b3687391?auto=format&fit=crop&q=80&w=400',
+    description: 'خامات نقية 100% وتكنولوجيا حديثة تضمن لك سباكة بدون تسريب مدى الحياة.',
+    isHot: true,
+    brand: 'Bella City'
+  },
+  {
+    id: 105,
+    name: 'طقم سباكة "أبو عرب" الخاص - تصنيع محلي',
+    price: 1200,
+    category: 'أدوات تأسيس',
+    image: 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&q=80&w=400',
+    description: 'إنتاج خاص لشركة أبو عرب، مصنع خصيصاً بمواصفات قياسية تتحمل أقسى ظروف التشغيل.',
+    isHot: true,
+    brand: 'أبو عرب'
+  },
+  // --- قسم التشطيب ---
+  {
+    id: 1,
+    name: 'خلاط حوض أيديال ستاندرد - سليم لاين',
+    price: 2850,
+    category: 'خلاطات',
+    image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=400',
+    description: 'خلاط مياه ميكسر، مطلي كروم عالي اللمعان، قلب سيراميك أصلي بضمان 10 سنوات.',
+    isHot: false,
+    brand: 'Ideal Standard'
+  },
+  {
+    id: 5,
+    name: 'قاعدة ديورافيت دي-كود - طرد سفلي كاملة',
+    price: 5900,
+    category: 'قواعد حمام',
+    image: 'https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&q=80&w=400',
+    description: 'قاعدة حمام شاملة الخزان والسيدلي الهيدروليك (غلق هادئ)، ناصعة البياض.',
+    isHot: true,
+    brand: 'Duravit'
+  }
+];
+
+const CATALOGS = [
+  {
+    id: 1,
+    brand: 'EGIC (إيجيك)',
+    title: 'كتالوج الأنظمة الحرارية ووصلات الصرف 2024',
+    image: 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&q=80&w=400',
+    fileSize: '12 MB'
+  },
+  {
+    id: 2,
+    brand: 'Aqua Therm',
+    title: 'الدليل الفني لأنظمة التغذية الألمانية',
+    image: 'https://images.unsplash.com/photo-1585704032915-c3400ca1f963?auto=format&fit=crop&q=80&w=400',
+    fileSize: '18 MB'
+  },
+  {
+    id: 3,
+    brand: 'أبو عرب - تصنيع خاص',
+    title: 'مواصفات منتجاتنا الحصرية والمحلية',
+    image: 'https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&q=80&w=400',
+    fileSize: '5 MB'
+  }
+];
+
+const BrandBadge = ({ brandName }) => {
+  const brand = BRANDS.find(b => b.name === brandName) || { color: 'bg-gray-500', textColor: 'text-white', logoText: brandName.substring(0, 2).toUpperCase() };
+  return (
+    <div className={`flex items-center gap-2 ${brand.color} ${brand.textColor} px-3 py-1 rounded-full text-[10px] font-black shadow-sm`}>
+      <span className="w-4 h-4 bg-white/20 rounded-full flex items-center justify-center text-[8px]">{brand.logoText}</span>
+      {brand.name}
+    </div>
+  );
+};
+
+const App = () => {
+  const [cart, setCart] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [filter, setFilter] = useState('الكل');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [orderComplete, setOrderComplete] = useState(false);
+  const [view, setView] = useState('products');
+
+  const categories = ['الكل', ...new Set(PRODUCTS.map(p => p.category))];
+
+  const filteredProducts = PRODUCTS.filter(p => 
+    (filter === 'الكل' || p.category === filter) &&
+    p.name.includes(searchTerm)
+  );
+
+  const addToCart = (product) => {
+    setCart(prev => {
+      const existing = prev.find(item => item.id === product.id);
+      if (existing) {
+        return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
+      }
+      return [...prev, { ...product, quantity: 1 }];
+    });
+  };
+
+  const updateQuantity = (id, delta) => {
+    setCart(prev => prev.map(item => {
+      if (item.id === id) {
+        const newQty = Math.max(1, item.quantity + delta);
+        return { ...item, quantity: newQty };
+      }
+      return item;
+    }));
+  };
+
+  const removeFromCart = (id) => {
+    setCart(prev => prev.filter(item => item.id !== id));
+  };
+
+  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const handleCheckout = () => {
+    setOrderComplete(true);
+    setCart([]);
+    setTimeout(() => {
+      setOrderComplete(false);
+      setIsCartOpen(false);
+    }, 4000);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-right" dir="rtl">
+      {/* Top Announcement Bar */}
+      <div className="bg-blue-900 text-white py-2 px-4 text-center text-xs md:text-sm font-bold flex justify-center items-center gap-4">
+        <span className="bg-yellow-500 text-blue-900 px-2 rounded tracking-tighter">أبو عرب 2012</span>
+        نحن نضمن بضاعتنا بالكامل - فكر مختلف في عالم السباكة
+      </div>
+
+      {/* Header */}
+      <header className="bg-white text-blue-900 shadow-md sticky top-0 z-40 border-b-2 border-gray-100">
+        <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+          
+          {/* Branding */}
+          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => setView('products')}>
+            <div className="bg-blue-900 p-1 rounded-lg shadow-md transition-transform group-hover:rotate-3">
+              <img 
+                src="logo aboarab.jpg" 
+                alt="لوجو أبو عرب" 
+                className="w-10 h-10 md:w-14 md:h-14 object-contain filter invert"
+                onError={(e) => { e.target.src = "https://cdn-icons-png.flaticon.com/512/3090/3090123.png"; }}
+              />
+            </div>
+            <div className="flex flex-col justify-center">
+              <h1 className="text-xl md:text-3xl font-black tracking-tighter text-blue-900 leading-none uppercase">أبو عرب</h1>
+              <span className="text-[9px] md:text-[11px] text-blue-600 font-bold mt-1 uppercase tracking-wider">التأسيس والتشطيب الذكي</span>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <nav className="hidden lg:flex items-center space-x-reverse space-x-8 font-bold text-sm">
+            <button onClick={() => setView('products')} className={`hover:text-blue-600 transition-colors ${view === 'products' ? 'text-blue-600 border-b-2 border-blue-600' : ''}`}>المتجر</button>
+            <button onClick={() => setView('about')} className={`hover:text-blue-600 transition-colors ${view === 'about' ? 'text-blue-600 border-b-2 border-blue-600' : ''}`}>من نحن</button>
+            <button onClick={() => setView('catalogs')} className={`hover:text-blue-600 transition-colors ${view === 'catalogs' ? 'text-blue-600 border-b-2 border-blue-600' : ''}`}>الكتالوجات</button>
+            <a href="tel:01040292599" className="bg-blue-900 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-blue-800 transition-all shadow-sm">
+              <Phone className="w-4 h-4" />
+              اتصل بنا
+            </a>
+          </nav>
+
+          {/* Cart Trigger */}
+          <div className="flex items-center gap-4">
+            <button onClick={() => setIsCartOpen(true)} className="relative p-3 bg-blue-50 hover:bg-blue-100 rounded-2xl transition-all border border-blue-100 shadow-sm">
+              <ShoppingCart className="w-6 h-6 text-blue-900" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full shadow-lg">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="relative bg-white py-12 md:py-20 text-blue-900 overflow-hidden border-b">
+        <div className="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between relative z-10">
+          <div className="md:w-1/2 text-center md:text-right mb-10 md:mb-0">
+            <div className="inline-flex items-center gap-2 px-4 py-1 bg-blue-50 border border-blue-100 rounded-full text-xs font-bold mb-6 text-blue-600 shadow-sm">
+              <ShieldCheck className="w-4 h-4" />
+              منذ 2012 وبفكر مختلف في السوق المصري
+            </div>
+            <h2 className="text-4xl md:text-6xl font-black mb-6 leading-[1.1]">
+              نضمن بضاعتنا <br/><span className="text-blue-600 underline decoration-yellow-400">بالكامل</span> عند أبو عرب
+            </h2>
+            <p className="text-xl text-gray-600 mb-8 max-w-xl">
+              تأسست شركة أبو عرب عام 2012 لتقديم مفهوم جديد للجودة والضمان في عالم الأدوات الصحية والسباكة.
+            </p>
+            <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+              <button onClick={() => setView('products')} className="bg-blue-900 text-white px-10 py-4 rounded-2xl font-black hover:bg-blue-800 transition-all shadow-xl">تسوق الآن</button>
+              <button onClick={() => setView('about')} className="bg-gray-100 text-blue-900 px-10 py-4 rounded-2xl font-bold hover:bg-gray-200 transition-all">اكتشف قصتنا</button>
+            </div>
+          </div>
+          <div className="md:w-1/2 flex justify-center relative px-4">
+             <div className="relative group">
+                <img 
+                  src="hidar aboarab.jpg" 
+                  alt="هيدر أبو عرب" 
+                  className="rounded-[3rem] shadow-2xl w-full max-w-lg border-8 border-gray-100 relative z-10"
+                  onError={(e) => { e.target.src = "https://images.unsplash.com/photo-1584622781564-1d987f7333c1?auto=format&fit=crop&q=80&w=800"; }}
+                />
+             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content Area */}
+      <main className="container mx-auto px-4 py-16">
+        {view === 'products' && (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Brands Ribbon */}
+            <section className="bg-gray-100/50 rounded-[2rem] border py-10 mb-20 overflow-hidden">
+              <div className="container mx-auto px-4 text-center">
+                <p className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-8">شركاء النجاح المعتمدون</p>
+                <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12 opacity-70 hover:opacity-100 transition-opacity duration-500">
+                  {BRANDS.map((brand, idx) => (
+                    <div key={idx} className="flex flex-col items-center group cursor-default">
+                      <div className={`${brand.color} ${brand.textColor} w-12 h-12 md:w-16 md:h-16 rounded-2xl flex items-center justify-center font-black text-lg md:text-xl shadow-md transform group-hover:-translate-y-1 transition-transform`}>
+                        {brand.logoText}
+                      </div>
+                      <span className="text-[10px] font-bold mt-2 text-gray-500">{brand.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <div className="flex flex-col lg:flex-row gap-10">
+              {/* Sidebar */}
+              <aside className="lg:w-1/4">
+                <div className="bg-white p-8 rounded-[2rem] shadow-xl shadow-blue-900/5 border border-gray-100 sticky top-28">
+                  <h3 className="text-xl font-black mb-6 text-gray-800 flex items-center"><Menu className="ml-2 w-5 h-5 text-blue-700" />أقسام السباكة</h3>
+                  <div className="space-y-3">
+                    {categories.map(cat => (
+                      <button key={cat} onClick={() => setFilter(cat)} className={`w-full text-right px-5 py-3 rounded-xl transition-all font-bold ${filter === cat ? 'bg-blue-900 text-white shadow-lg' : 'hover:bg-blue-50 text-gray-600'}`}>{cat}</button>
+                    ))}
+                  </div>
+                  <div className="mt-8 p-6 bg-gradient-to-br from-blue-900 to-blue-700 rounded-2xl text-white">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Award className="w-5 h-5 text-yellow-400" />
+                      <h4 className="font-bold">ضمان أبو عرب</h4>
+                    </div>
+                    <p className="text-[10px] leading-relaxed opacity-90">نحن نضمن بضاعتنا بالكامل - تأسيس عام 2012 بفكر مختلف.</p>
+                  </div>
+                </div>
+              </aside>
+
+              {/* Product Grid */}
+              <div className="lg:w-3/4">
+                <div className="flex justify-between items-end mb-10">
+                  <div>
+                    <h2 className="text-3xl font-black text-gray-900 text-blue-900">أحدث المعروضات</h2>
+                    <p className="text-gray-500 mt-1 italic">خامات أصلية بضمان شركة أبو عرب</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+                  {filteredProducts.map(product => (
+                    <div key={product.id} className="bg-white rounded-[2.5rem] shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden group border border-gray-100 flex flex-col relative">
+                      {product.isHot && <div className="absolute top-4 left-4 z-10 bg-blue-600 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-lg">الأكثر مبيعاً 🏆</div>}
+                      <div className="relative overflow-hidden aspect-square bg-gray-100">
+                        <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                        {product.brand && (
+                          <div className="absolute bottom-4 left-4">
+                            <BrandBadge brandName={product.brand} />
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-6 flex-1 flex flex-col text-right">
+                        <h3 className="font-black text-lg text-gray-800 mb-2 leading-tight">{product.name}</h3>
+                        <p className="text-sm text-gray-500 mb-6 flex-1 leading-relaxed">{product.description}</p>
+                        <div className="flex justify-between items-center pt-4 border-t border-gray-50">
+                          <div className="flex items-baseline gap-1">
+                            <span className="text-2xl font-black text-blue-900">{product.price.toLocaleString()}</span>
+                            <span className="text-xs font-bold text-gray-400">ج.م</span>
+                          </div>
+                          <button onClick={() => addToCart(product)} className="bg-blue-900 text-white p-3 rounded-2xl hover:bg-yellow-500 hover:text-blue-950 transition-all shadow-lg"><Plus className="w-6 h-6" /></button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {view === 'about' && (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-5xl font-black text-blue-900 mb-4 tracking-tighter">من نحن</h2>
+              <div className="w-24 h-2 bg-yellow-500 mx-auto rounded-full"></div>
+            </div>
+            
+            <div className="bg-white rounded-[3rem] p-10 md:p-16 shadow-2xl shadow-blue-900/5 border border-gray-100">
+              <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
+                <div>
+                  <img src="logo aboarab.jpg" alt="أبو عرب" className="w-48 h-48 mx-auto object-contain bg-blue-50 rounded-full p-8" />
+                </div>
+                <div>
+                  <h3 className="text-3xl font-black text-blue-900 mb-6 leading-tight">شركة أبو عرب للأدوات الصحية <br/> <span className="text-blue-600">فكر مختلف منذ 2012</span></h3>
+                  <p className="text-gray-600 text-lg leading-relaxed text-justify">
+                    تأسست شركة أبو عرب في عام 2012 ككيان يطمح لتغيير معايير الجودة في سوق الأدوات الصحية والسباكة المصري. نحن نؤمن بأن السباكة هي شريان الحياة في أي مبنى، ولذلك بدأنا بفكر مختلف يضع مصلحة العميل واستدامة منزله في المقام الأول.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <div className="bg-blue-50 p-8 rounded-[2rem] text-center group hover:bg-blue-900 transition-all duration-500">
+                  <History className="w-12 h-12 text-blue-600 mx-auto mb-4 group-hover:text-yellow-400 transition-colors" />
+                  <h4 className="font-black text-blue-900 mb-2 group-hover:text-white">تأسيسنا</h4>
+                  <p className="text-xs text-gray-500 group-hover:text-blue-100">انطلقنا عام 2012 لنضع بصمتنا في السوق المصري بجودة لا تضاهى.</p>
+                </div>
+                <div className="bg-blue-50 p-8 rounded-[2rem] text-center group hover:bg-blue-900 transition-all duration-500">
+                  <ShieldCheck className="w-12 h-12 text-blue-600 mx-auto mb-4 group-hover:text-yellow-400 transition-colors" />
+                  <h4 className="font-black text-blue-900 mb-2 group-hover:text-white">ضماننا</h4>
+                  <p className="text-xs text-gray-500 group-hover:text-blue-100">نحن نضمن بضاعتنا بالكامل، لأننا نثق في كل قطعة نوردها لعملائنا.</p>
+                </div>
+                <div className="bg-blue-50 p-8 rounded-[2rem] text-center group hover:bg-blue-900 transition-all duration-500">
+                  <Gem className="w-12 h-12 text-blue-600 mx-auto mb-4 group-hover:text-yellow-400 transition-colors" />
+                  <h4 className="font-black text-blue-900 mb-2 group-hover:text-white">رؤيتنا</h4>
+                  <p className="text-xs text-gray-500 group-hover:text-blue-100">الاستمرار كرواد في توفير خامات التأسيس والتشطيب الذكية والمستدامة.</p>
+                </div>
+              </div>
+
+              <div className="bg-blue-900 text-white p-10 rounded-[2.5rem] relative overflow-hidden text-center">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-500 opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <h3 className="text-2xl font-black mb-4 relative z-10 underline decoration-yellow-400 decoration-4">التزامنا تجاهكم</h3>
+                <p className="text-blue-100 max-w-2xl mx-auto leading-relaxed italic relative z-10">
+                  "في أبو عرب، هدفنا ليس فقط البيع، بل بناء جسور من الثقة مع عملائنا من خلال منتجات معمرة وحلول هندسية متميزة تجعلكم تشعرون بالأمان والراحة في منازلكم."
+                </p>
+                <button onClick={() => setView('products')} className="mt-8 bg-yellow-500 text-blue-950 px-10 py-3 rounded-xl font-black hover:bg-white transition-all shadow-lg">ابدأ التسوق معنا</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {view === 'catalogs' && (
+          <div className="animate-in fade-in duration-700">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl font-black text-blue-900 mb-4 uppercase tracking-tighter">الدليل الفني</h2>
+              <p className="text-gray-600 text-lg max-w-2xl mx-auto italic">كتالوجات التأسيس لماركات (EGIC, Aqua Therm) ومواصفات منتجات أبو عرب الخاصة.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {CATALOGS.map(catalog => (
+                <div key={catalog.id} className="bg-white rounded-[2.5rem] shadow-xl overflow-hidden border border-gray-100 flex flex-col group hover:-translate-y-2 transition-all text-right">
+                  <div className="h-48 relative overflow-hidden bg-blue-900 text-center">
+                    <img src={catalog.image} alt={catalog.brand} className="w-full h-full object-cover opacity-30 group-hover:scale-110 transition-all" />
+                    <div className="absolute inset-0 flex items-center justify-center text-white"><BookOpen className="w-12 h-12" /></div>
+                  </div>
+                  <div className="p-8 flex flex-col flex-1">
+                    <div className="text-blue-900 font-black text-xl mb-2">{catalog.brand}</div>
+                    <h3 className="text-gray-500 font-bold text-xs mb-6 flex-1 leading-relaxed">{catalog.title}</h3>
+                    <button className="w-full bg-blue-900 text-white py-3 rounded-xl font-bold text-sm hover:bg-yellow-500 hover:text-blue-900 transition-colors flex items-center justify-center gap-2">
+                      <Download className="w-4 h-4" /> تحميل الكتالوج ({catalog.fileSize})
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Cart Drawer */}
+      <div className={`fixed inset-0 z-50 transition-opacity duration-500 ${isCartOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+        <div className="absolute inset-0 bg-blue-950/40 backdrop-blur-sm" onClick={() => setIsCartOpen(false)}></div>
+        <div className={`absolute left-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transition-transform duration-500 transform ${isCartOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <div className="flex flex-col h-full p-8 text-right">
+            <div className="flex justify-between items-center mb-8 border-b pb-4">
+              <h2 className="text-2xl font-black text-blue-900 tracking-tighter">قائمة الطلبات</h2>
+              <button onClick={() => setIsCartOpen(false)} className="p-2 hover:bg-gray-100 rounded-full transition-colors"><X className="w-6 h-6" /></button>
+            </div>
+            <div className="flex-1 overflow-y-auto pr-2">
+              {orderComplete ? (
+                <div className="text-center py-16">
+                  <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+                  <h3 className="text-2xl font-black mb-2">تم استلام طلبك!</h3>
+                  <p className="text-sm text-gray-500 italic leading-relaxed">فريق أبو عرب سيتصل بك لتأكيد المقايسة بضمان 2012.</p>
+                </div>
+              ) : cart.length > 0 ? (
+                <div className="space-y-4">
+                  {cart.map(item => (
+                    <div key={item.id} className="flex gap-4 p-3 bg-gray-50 rounded-2xl border border-gray-100">
+                      <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded-xl" />
+                      <div className="flex-1">
+                        <h4 className="font-bold text-xs text-gray-800 leading-tight">{item.name}</h4>
+                        <div className="flex items-center gap-2 mt-1">
+                          <p className="text-blue-700 font-black text-sm">{item.price.toLocaleString()} ج.م</p>
+                          {item.brand && <span className="text-[8px] bg-gray-200 px-1 rounded uppercase font-black text-gray-500 tracking-tighter">{item.brand}</span>}
+                        </div>
+                        <div className="flex justify-between items-center mt-2">
+                          <div className="flex items-center gap-3 bg-white px-2 py-1 rounded-lg border">
+                            <button onClick={() => updateQuantity(item.id, 1)} className="p-1 text-blue-900"><Plus className="w-4 h-4"/></button>
+                            <span className="font-bold text-sm">{item.quantity}</span>
+                            <button onClick={() => updateQuantity(item.id, -1)} className="p-1 text-red-500"><Minus className="w-4 h-4"/></button>
+                          </div>
+                          <button onClick={() => removeFromCart(item.id)} className="text-gray-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-20 opacity-20"><ShoppingCart className="w-20 h-20 mx-auto mb-4" /><p className="font-black">السلة فارغة</p></div>
+              )}
+            </div>
+            {cart.length > 0 && !orderComplete && (
+              <div className="pt-6 border-t mt-6">
+                <div className="flex justify-between items-center mb-6">
+                  <span className="font-bold text-gray-500">إجمالي الفاتورة:</span>
+                  <span className="text-2xl font-black text-blue-900 tracking-tighter">{cartTotal.toLocaleString()} ج.م</span>
+                </div>
+                <button onClick={handleCheckout} className="w-full bg-blue-900 text-white py-4 rounded-2xl font-black hover:bg-blue-800 transition-all shadow-xl active:scale-[0.98]">إتمام الطلب</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-gray-400 py-16 border-t-8 border-blue-900" id="contact">
+        <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-12 text-right">
+          <div>
+            <div className="flex items-center space-x-reverse space-x-3 mb-6">
+              <img src="logo aboarab.jpg" alt="أبو عرب" className="w-10 h-10 object-contain bg-white p-1 rounded-lg shadow-sm" onError={(e) => { e.target.src = "https://via.placeholder.com/50"; }} />
+              <h3 className="text-white text-2xl font-black uppercase">أبو عرب</h3>
+            </div>
+            <p className="text-xs leading-relaxed italic opacity-80">خبراء السباكة في مصر منذ عام 2012. نورد لك أقوى ماركات التأسيس (إيجيك، أكوا ثيرم، GM) ومنتجاتنا الحصرية المضمونة بالكامل.</p>
+          </div>
+          <div>
+            <h4 className="text-white font-black mb-6 border-b border-blue-600 pb-2 inline-block">روابط هامة</h4>
+            <ul className="space-y-3 text-xs font-bold">
+              <li><button onClick={() => setView('about')} className="hover:text-white transition-colors">عن شركة أبو عرب</button></li>
+              <li><button onClick={() => setView('products')} className="hover:text-white transition-colors">منتجاتنا الحصرية</button></li>
+              <li><button onClick={() => setView('catalogs')} className="hover:text-white transition-colors">الكتالوجات الفنية</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-white font-black mb-6 border-b border-blue-600 pb-2 inline-block">تواصل معنا</h4>
+            <div className="space-y-4 text-xs font-medium">
+              <p className="flex items-center hover:text-white transition-colors">
+                <Phone className="w-4 h-4 ml-3 text-blue-500" /> 
+                <a href="tel:01040292599">01040292599</a>
+              </p>
+              <p className="flex items-center hover:text-white transition-colors">
+                <Mail className="w-4 h-4 ml-3 text-blue-500" /> 
+                info@abuarab-eg.com
+              </p>
+              <p className="flex items-start leading-relaxed opacity-80"><MapPin className="w-4 h-4 ml-3 text-blue-500 shrink-0" /> الفرع الرئيسي: 22 شارع الفجالة، رمسيس، القاهرة.</p>
+            </div>
+          </div>
+          <div>
+            <h4 className="text-white font-black mb-6 border-b border-blue-600 pb-2 inline-block">سنة التأسيس</h4>
+            <div className="bg-white/5 p-4 rounded-2xl text-[10px] space-y-2 border border-white/5">
+              <p className="leading-relaxed">تأسست أبو عرب عام 2012 بفكر مختلف، ونحن نضمن بضاعتنا بالكامل لعملائنا في كافة أنحاء الجمهورية.</p>
+            </div>
+          </div>
+        </div>
+        <div className="container mx-auto px-4 mt-16 pt-8 border-t border-white/5 text-center text-[10px] font-bold text-gray-600 tracking-tighter">
+          أبو عرب للأدوات الصحية والسباكة © {new Date().getFullYear()} - منذ 2012 - مصر
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
